@@ -1,0 +1,62 @@
+// deno-lint-ignore-file no-console
+import { DeviceParser } from "./parser/device.parser.ts";
+import { slugify } from "https://deno.land/x/slugify@0.3.0/mod.ts";
+// @deno-types="https://deno.land/x/chalk_deno@v4.1.1-deno/index.d.ts"
+import chalk from "https://deno.land/x/chalk_deno@v4.1.1-deno/source/index.js";
+
+console.info(chalk.blue(" --- Generating devices json --- "));
+
+slugify.extend({
+  "?": "-question-mark-",
+  '"': "-double-quote-",
+  " ": "-",
+  "+": "-plus-",
+});
+
+// living data path
+const filePath = `data/results/handhelds.json`;
+const handheldsFileContent = await Deno.readTextFile(
+  "../data/files/Handhelds.html",
+);
+const oemsFileContent = await Deno.readTextFile("../data/files/OEM.html");
+const _resourcesPath = "../data/files/resources";
+
+// parse handhelds html
+const parsedDevicesHandhelds = await DeviceParser.parseHandheldsHtml(
+  handheldsFileContent,
+);
+
+const parsedDevicesOEMs = await DeviceParser.parseOEMsHtml(oemsFileContent);
+
+const allDevices = [...parsedDevicesHandhelds, ...parsedDevicesOEMs];
+
+const devices = allDevices
+  .filter((device) => device.name.sanitized !== "")
+  .filter((device) => device.image.originalUrl !== "");
+
+// marshall into JSON and into bytes
+const devicesJson = JSON.stringify(devices, null, 2);
+const devicesJsonBytes = new TextEncoder().encode(devicesJson);
+
+// place data/results/handhelds.json
+
+await Deno.mkdir("data/results", { recursive: true });
+await Deno.writeFile(filePath, devicesJsonBytes);
+
+console.info(chalk.green("Devices json saved to: ", filePath));
+
+// Clean up temporary files after processing
+console.info(chalk.blue("Cleaning up temporary files..."));
+try {
+  // Remove resources folder if it exists
+  try {
+    await Deno.remove("../data/files/resources", { recursive: true });
+    console.info(chalk.green("Removed resources folder"));
+  } catch (_error) {
+    console.info(chalk.yellow("Resources folder not found or already removed"));
+  }
+
+  console.info(chalk.green("Cleanup completed successfully"));
+} catch (error) {
+  console.error(chalk.red("Error during cleanup:"), error);
+}

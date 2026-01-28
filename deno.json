@@ -1,0 +1,45 @@
+{
+  "lock": true,
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "check": "deno fmt --check . && deno lint . && deno check",
+    "refresh-all": "cd scripts && deno run -A refresh-all.ts",
+    "sources": "cd scripts && deno run -A get-new-sources.ts",
+    "generate-devices": "cd scripts && deno run -A generate-devices.ts",
+    "patch-devices": "cd scripts && deno run -A patch-devices.ts",
+    "sync-pocketbase": "cd scripts && deno run -A sync-pocketbase.ts",
+    "analyze-duplicates": "cd scripts/duplicates && deno run -A analyze-duplicates.ts",
+    "merge-duplicates": "cd scripts/duplicates && deno run -A merge-duplicate-devices.ts"
+  },
+  "lint": {
+    "rules": {
+      "tags": [
+        "recommended"
+      ],
+      "exclude": [
+        "require-await",
+        "no-explicit-any",
+        "no-unversioned-import"
+      ]
+    }
+  },
+  "exclude": [
+    "**/deno.lock",
+    "**/deno.json",
+    "**/scripts/data/files/*",
+    "**/scripts/data/results/*",
+    "**/scripts/data/images/*"
+  ],
+  "imports": {
+    "pocketbase": "npm:pocketbase@^0.26.2",
+    "@std/dotenv": "jsr:@std/dotenv@^0.225.5",
+    "@std/fs": "jsr:@std/fs@1.0.19",
+    "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.0"
+  },
+  "compilerOptions": {
+    "lib": [
+      "deno.ns",
+      "dom"
+    ]
+  }
+}
