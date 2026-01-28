@@ -6,10 +6,7 @@ console.info(chalk.blue(" --- Refreshing all data --- "));
 
 // Check if required source files already exist
 const filesPath = "../data/files";
-const requiredFiles = [
-  "Handhelds.html",
-  "OEM.html",
-];
+const requiredFiles = ["Handhelds.html", "OEM.html"];
 
 async function checkRequiredFilesExist(): Promise<boolean> {
   try {

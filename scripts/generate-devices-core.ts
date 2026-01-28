@@ -22,9 +22,8 @@ const oemsFileContent = await Deno.readTextFile("../data/files/OEM.html");
 const _resourcesPath = "../data/files/resources";
 
 // parse handhelds html
-const parsedDevicesHandhelds = await DeviceParser.parseHandheldsHtml(
-  handheldsFileContent,
-);
+const parsedDevicesHandhelds =
+  await DeviceParser.parseHandheldsHtml(handheldsFileContent);
 
 const parsedDevicesOEMs = await DeviceParser.parseOEMsHtml(oemsFileContent);
 

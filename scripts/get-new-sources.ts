@@ -5,8 +5,7 @@ import { extract } from "jsr:@quentinadam/zip";
 
 console.info(chalk.blue(" --- Getting new sources --- "));
 
-const sourceDownloadUrl =
-  `https://docs.google.com/spreadsheets/d/1irg60f9qsZOkhp0cwOU7Cy4rJQeyusEUzTNQzhoTYTU/export?format=zip&id=1irg60f9qsZOkhp0cwOU7Cy4rJQeyusEUzTNQzhoTYTU`;
+const sourceDownloadUrl = `https://docs.google.com/spreadsheets/d/1irg60f9qsZOkhp0cwOU7Cy4rJQeyusEUzTNQzhoTYTU/export?format=zip&id=1irg60f9qsZOkhp0cwOU7Cy4rJQeyusEUzTNQzhoTYTU`;
 
 console.info(chalk.blue(`Downloading sources from: ${sourceDownloadUrl}`));
 

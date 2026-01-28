@@ -2,7 +2,7 @@
 Handhelds.html
 OEM.html
 
-data/images/
+data/
 
 # dotenv environment variable files
 .env

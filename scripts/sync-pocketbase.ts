@@ -28,8 +28,8 @@ try {
   );
   // Fall back to system environment variables
   env = {
-    POCKETBASE_SUPERUSER_EMAIL: Deno.env.get("POCKETBASE_SUPERUSER_EMAIL") ||
-      "",
+    POCKETBASE_SUPERUSER_EMAIL:
+      Deno.env.get("POCKETBASE_SUPERUSER_EMAIL") || "",
     POCKETBASE_SUPERUSER_PASSWORD:
       Deno.env.get("POCKETBASE_SUPERUSER_PASSWORD") || "",
     POCKETBASE_URL: Deno.env.get("POCKETBASE_URL") || "",
@@ -38,13 +38,13 @@ try {
 
 // Set default for UPDATE_EXISTING_IMAGES if not provided
 if (!env.UPDATE_EXISTING_IMAGES) {
-  env.UPDATE_EXISTING_IMAGES = Deno.env.get("UPDATE_EXISTING_IMAGES") ||
-    "false";
+  env.UPDATE_EXISTING_IMAGES =
+    Deno.env.get("UPDATE_EXISTING_IMAGES") || "false";
 }
 
 // Check if we should update existing images
-const shouldUpdateExistingImages = env.UPDATE_EXISTING_IMAGES === "true" ||
-  env.UPDATE_EXISTING_IMAGES === "1";
+const shouldUpdateExistingImages =
+  env.UPDATE_EXISTING_IMAGES === "true" || env.UPDATE_EXISTING_IMAGES === "1";
 
 if (
   !env.POCKETBASE_SUPERUSER_EMAIL ||
@@ -190,12 +190,14 @@ async function getOrCreateSystemRatings(
   console.log(chalk.cyan.bold("\n🎮 Processing System Ratings"));
   console.log(chalk.dim("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
 
-  const existingRatings = await pocketbaseClient.collection("system_ratings")
+  const existingRatings = await pocketbaseClient
+    .collection("system_ratings")
     .getFullList();
   const ratingsMap: Map<string, any> = new Map(
-    existingRatings.map((
+    existingRatings.map((rating) => [
+      `${rating.system}:${rating.rating}`,
       rating,
-    ) => [`${rating.system}:${rating.rating}`, rating]),
+    ]),
   );
   console.log(
     chalk.blue(`Found ${existingRatings.length} existing system ratings`),
@@ -242,7 +244,8 @@ async function insertDevices(
   console.log(chalk.cyan.bold("\n📱 Processing Devices"));
   console.log(chalk.dim("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
 
-  const existingDevices = await pocketbaseClient.collection("devices")
+  const existingDevices = await pocketbaseClient
+    .collection("devices")
     .getFullList();
   console.log(chalk.blue(`Found ${existingDevices.length} existing devices`));
   console.log(chalk.yellow(`Processing ${deviceEntities.length} devices...\n`));
@@ -301,9 +304,9 @@ async function insertDevices(
     if (device.brand.raw === "Unknown") {
       console.log(
         chalk.yellow(
-          `⏭️  Skipping incomplete device: ${
-            chalk.dim(device.name.raw || "Unknown")
-          }`,
+          `⏭️  Skipping incomplete device: ${chalk.dim(
+            device.name.raw || "Unknown",
+          )}`,
         ),
       );
       skipCount++;
@@ -343,12 +346,16 @@ async function insertDevices(
           deviceType: device.deviceType,
           index: device.index,
           deviceData: JSON.stringify(device),
-          systemRatings: device.systemRatings.map((rating) =>
-            systemRatingsMap.get(`${rating.system}:${rating.ratingNumber}`)?.id
-          ).filter(Boolean),
-          tags: device.tags.map((tag) => tagMap.get(tag.slug)?.id).filter(
-            Boolean,
-          ),
+          systemRatings: device.systemRatings
+            .map(
+              (rating) =>
+                systemRatingsMap.get(`${rating.system}:${rating.ratingNumber}`)
+                  ?.id,
+            )
+            .filter(Boolean),
+          tags: device.tags
+            .map((tag) => tagMap.get(tag.slug)?.id)
+            .filter(Boolean),
           pricing: pricingId,
           performance: performanceId,
         };
@@ -373,7 +380,8 @@ async function insertDevices(
 
         // Debug logging for Odin 3 comparison
         if (
-          device.name.raw === "Odin 3" || device.name.sanitized === "odin-3"
+          device.name.raw === "Odin 3" ||
+          device.name.sanitized === "odin-3"
         ) {
           console.log(chalk.cyan(`🔍 DEBUG: Odin 3 Comparison`));
           console.log(
@@ -400,16 +408,18 @@ async function insertDevices(
                 console.log(chalk.dim(`  First difference at position ${i}`));
                 console.log(
                   chalk.dim(
-                    `  New: ...${
-                      newDeviceJson.substring(Math.max(0, i - 50), i + 50)
-                    }...`,
+                    `  New: ...${newDeviceJson.substring(
+                      Math.max(0, i - 50),
+                      i + 50,
+                    )}...`,
                   ),
                 );
                 console.log(
                   chalk.dim(
-                    `  Old: ...${
-                      existingDeviceJson.substring(Math.max(0, i - 50), i + 50)
-                    }...`,
+                    `  Old: ...${existingDeviceJson.substring(
+                      Math.max(0, i - 50),
+                      i + 50,
+                    )}...`,
                   ),
                 );
                 break;
@@ -419,19 +429,20 @@ async function insertDevices(
         }
 
         if (newDeviceJson === existingDeviceJson) {
-          console.log(chalk.yellow(
-            `⏭️  Skipping device without changes: ${
-              chalk.dim(device.name.raw || "Unknown")
-            }`,
-          ));
+          console.log(
+            chalk.yellow(
+              `⏭️  Skipping device without changes: ${chalk.dim(
+                device.name.raw || "Unknown",
+              )}`,
+            ),
+          );
           continue;
         }
 
         // Update device only
-        await pocketbaseClient.collection("devices").update(
-          deviceId,
-          updateData,
-        );
+        await pocketbaseClient
+          .collection("devices")
+          .update(deviceId, updateData);
 
         // Upload image if device doesn't have one yet, or if UPDATE_EXISTING_IMAGES is enabled
         if (!existingDevice.deviceMainImage || shouldUpdateExistingImages) {
@@ -457,9 +468,9 @@ async function insertDevices(
         updatedCount++;
         console.log(
           chalk.blue(
-            `↻ Updated: ${chalk.bold(device.brand.sanitized)} ${
-              chalk.bold(device.name.sanitized)
-            }`,
+            `↻ Updated: ${chalk.bold(device.brand.sanitized)} ${chalk.bold(
+              device.name.sanitized,
+            )}`,
           ),
         );
       } else {
@@ -487,12 +498,16 @@ async function insertDevices(
           deviceType: device.deviceType,
           index: device.index,
           deviceData: JSON.stringify(device),
-          systemRatings: device.systemRatings.map((rating) =>
-            systemRatingsMap.get(`${rating.system}:${rating.ratingNumber}`)?.id
-          ).filter(Boolean),
-          tags: device.tags.map((tag) => tagMap.get(tag.slug)?.id).filter(
-            Boolean,
-          ),
+          systemRatings: device.systemRatings
+            .map(
+              (rating) =>
+                systemRatingsMap.get(`${rating.system}:${rating.ratingNumber}`)
+                  ?.id,
+            )
+            .filter(Boolean),
+          tags: device.tags
+            .map((tag) => tagMap.get(tag.slug)?.id)
+            .filter(Boolean),
           pricing: pricingId,
           performance: performanceId,
         });
@@ -514,9 +529,9 @@ async function insertDevices(
         createdCount++;
         console.log(
           chalk.green(
-            `✓ Created: ${chalk.bold(device.brand.sanitized)} ${
-              chalk.bold(device.name.sanitized)
-            }`,
+            `✓ Created: ${chalk.bold(device.brand.sanitized)} ${chalk.bold(
+              device.name.sanitized,
+            )}`,
           ),
         );
       }
@@ -524,9 +539,9 @@ async function insertDevices(
       errorCount++;
       console.error(
         chalk.red(
-          `✕ Error processing: ${
-            chalk.bold(device.name.sanitized || "Unknown device")
-          }`,
+          `✕ Error processing: ${chalk.bold(
+            device.name.sanitized || "Unknown device",
+          )}`,
         ),
       );
       console.error(chalk.dim(error));
@@ -540,7 +555,10 @@ async function insertDevices(
   console.log(
     chalk.dim(
       `• Skipped (no changes): ${
-        deviceEntities.length - createdCount - updatedCount - skipCount -
+        deviceEntities.length -
+        createdCount -
+        updatedCount -
+        skipCount -
         errorCount
       }`,
     ),
@@ -563,11 +581,10 @@ async function updateOrCreateRecords() {
 
     for (const collection of collections) {
       console.log(
-        chalk.yellow.bold(
-          `📝 Fetching existing records from ${collection}...`,
-        ),
+        chalk.yellow.bold(`📝 Fetching existing records from ${collection}...`),
       );
-      const existingRecords = await pocketbaseClient.collection(collection)
+      const existingRecords = await pocketbaseClient
+        .collection(collection)
         .getFullList();
 
       // Create a map of existing records by ID for quick lookup
