@@ -2,6 +2,7 @@
   "lock": true,
   "nodeModulesDir": "auto",
   "tasks": {
+    "start": "deno run sources && deno run refresh-all",
     "check": "deno fmt --check . && deno lint . && deno check",
     "refresh-all": "cd scripts && deno run -A refresh-all.ts",
     "sources": "cd scripts && deno run -A get-new-sources.ts",
@@ -13,14 +14,8 @@
   },
   "lint": {
     "rules": {
-      "tags": [
-        "recommended"
-      ],
-      "exclude": [
-        "require-await",
-        "no-explicit-any",
-        "no-unversioned-import"
-      ]
+      "tags": ["recommended"],
+      "exclude": ["require-await", "no-explicit-any", "no-unversioned-import"]
     }
   },
   "exclude": [
@@ -37,9 +32,6 @@
     "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.0"
   },
   "compilerOptions": {
-    "lib": [
-      "deno.ns",
-      "dom"
-    ]
+    "lib": ["deno.ns", "dom"]
   }
 }
