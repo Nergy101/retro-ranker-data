@@ -26,10 +26,10 @@
     "**/scripts/data/images/*"
   ],
   "imports": {
-    "pocketbase": "npm:pocketbase@^0.26.2",
-    "@std/dotenv": "jsr:@std/dotenv@^0.225.5",
-    "@std/fs": "jsr:@std/fs@1.0.19",
-    "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.0"
+    "pocketbase": "npm:pocketbase@^0.27.0",
+    "@std/dotenv": "jsr:@std/dotenv@^0.225.7",
+    "@std/fs": "jsr:@std/fs@1.0.24",
+    "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.1"
   },
   "compilerOptions": {
     "lib": ["deno.ns", "dom"]
